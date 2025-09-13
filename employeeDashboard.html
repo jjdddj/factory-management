@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2d89ef;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    .profile img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .timer {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2d89ef;
+    }
+    nav {
+      background: #eee;
+      padding: 10px;
+      text-align: center;
+    }
+    nav a {
+      margin: 0 10px;
+      text-decoration: none;
+      color: #2d89ef;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Employee Dashboard</h1>
+  </header>
+
+  <nav>
+  <a href="#">Home</a>
+  <a href="#">Profile</a>
+  <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<script>
+  // Redirect if not logged in
+  const user = sessionStorage.getItem("loggedInUser");
+  if (!user) {
+    window.location.href = "login.html";
+  }
+
+  // Record login start time
+  if (!localStorage.getItem(user + "_loginTime")) {
+    localStorage.setItem(user + "_loginTime", Date.now());
+  }
+
+  function logout() {
+    const loginTime = localStorage.getItem(user + "_loginTime");
+    const logoutTime = Date.now();
+    const duration = logoutTime - loginTime;
+
+    // Save session record
+    localStorage.setItem(user + "_lastSession", duration);
+    localStorage.removeItem(user + "_loginTime");
+
+    sessionStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+  }
+</script>
+
+
+
+  <div class="dashboard">
+    <!-- Profile Section -->
+    <div class="card profile">
+      <img src="employee.jpg" alt="Employee Picture">
+      <h2>John Doe</h2>
+      <p>Software Engineer</p>
+      <p>Email: john.doe@email.com</p>
+    </div>
+
+    <!-- Work Info Section -->
+    <div class="card">
+      <h2>Work Time</h2>
+      <p class="timer" id="workTimer">00:00:00</p>
+      <p>Status: <span id="status">Checked In</span></p>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Attendance Section -->
+    <div class="card">
+      <h2>Attendance</h2>
+      <p>Today: Present</p>
+      <p>Check-in: 09:00 AM</p>
+      <p>Check-out: --</p>
+    </div>
+
+    <!-- Messages Section -->
+    <div class="card">
+      <h2>Messages / Notices</h2>
+      <ul>
+        <li>Meeting at 3 PM</li>
+        <li>Submit timesheet by Friday</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Simple Work Timer
+    let seconds = 0;
+    function updateTimer() {
+      seconds++;
+      let hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      let mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      let secs = String(seconds % 60).padStart(2, '0');
+      document.getElementById("workTimer").innerText = `${hrs}:${mins}:${secs}`;
+    }
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

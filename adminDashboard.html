@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+      margin: 0;
+    }
+    h1 {
+      color: #2d89ef;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0px 3px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #2d89ef;
+      color: white;
+    }
+    tr:hover {
+      background: #f1f1f1;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 3px 8px rgba(0,0,0,0.1);
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      background: #2d89ef;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #1b5fa7;
+    }
+    .delete-btn {
+      background: #e74c3c;
+    }
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Admin Dashboard</h1>
+  <div class="container">
+    <!-- Employee Table -->
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Status</th>
+            <th>Time Logged In</th>
+            <th>Last Session</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="employeeTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Add Employee Form -->
+    <div class="card">
+      <h2>Add Employee</h2>
+      <input type="text" id="newUsername" placeholder="Username">
+      <input type="password" id="newPassword" placeholder="Password">
+      <button onclick="addEmployee()">Add Employee</button>
+    </div>
+  </div>
+
+  <script>
+    // Load employees from localStorage or start with some defaults
+    let employees = JSON.parse(localStorage.getItem("employees")) || {
+      "afia": "mypassword",
+      "john": "1234",
+      "jane": "5678"
+    };
+
+    function saveEmployees() {
+      localStorage.setItem("employees", JSON.stringify(employees));
+    }
+
+    function formatTime(ms) {
+      if (!ms) return "--";
+      let sec = Math.floor(ms / 1000);
+      let hrs = String(Math.floor(sec / 3600)).padStart(2, "0");
+      let mins = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      let secs = String(sec % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function updateTable() {
+      const table = document.getElementById("employeeTable");
+      table.innerHTML = "";
+      Object.keys(employees).forEach(user => {
+        let loginTime = localStorage.getItem(user + "_loginTime");
+        let lastSession = localStorage.getItem(user + "_lastSession");
+
+        let status = loginTime ? "Online" : "Offline";
+        let duration = "--";
+
+        if (loginTime) {
+          duration = formatTime(Date.now() - loginTime);
+        }
+
+        let row = `
+          <tr>
+            <td>${user}</td>
+            <td>${status}</td>
+            <td>${duration}</td>
+            <td>${formatTime(lastSession)}</td>
+            <td><button class="delete-btn" onclick="deleteEmployee('${user}')">Delete</button></td>
+          </tr>
+        `;
+        table.innerHTML += row;
+      });
+    }
+
+    function addEmployee() {
+      const username = document.getElementById("newUsername").value.trim();
+      const password = document.getElementById("newPassword").value.trim();
+
+      if (username && password) {
+        if (employees[username]) {
+          alert("Employee already exists!");
+          return;
+        }
+        employees[username] = password;
+        saveEmployees();
+        updateTable();
+        document.getElementById("newUsername").value = "";
+        document.getElementById("newPassword").value = "";
+      } else {
+        alert("Please enter both username and password!");
+      }
+    }
+
+    function deleteEmployee(user) {
+      if (confirm("Are you sure you want to delete " + user + "?")) {
+        delete employees[user];
+        saveEmployees();
+        localStorage.removeItem(user + "_loginTime");
+        localStorage.removeItem(user + "_lastSession");
+        updateTable();
+      }
+    }
+
+    setInterval(updateTable, 1000); // refresh every second
+    updateTable(); // initial load
+  </script>
+</body>
+</html>
